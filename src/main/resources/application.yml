@@ -165,6 +165,27 @@ spring:
                 response-timeout: 180000
                 connect-timeout: 5000
 
+            # Salesroom Service — OpenAPI docs
+            - id: salesroom-api-docs
+              uri: ${SALESROOM_SERVICE_URI:http://localhost:8089}
+              predicates:
+                - Path=/api/v1/salesroom/api-docs
+              filters:
+                - RewritePath=/api/v1/salesroom/api-docs, /api-docs
+
+            # Salesroom Service — all API endpoints (/api/v1/salesroom/**)
+            # Public ping at /api/v1/salesroom/ping; board and sub-resource endpoints require
+            # JWT + tenant context (enforced by Salesroom Service's SecurityConfig).
+            # Admin endpoints require PLATFORM_ADMIN authority (enforced by Salesroom Service).
+            # Header sanitization (X-Tenant-ID) is handled globally by HeaderSanitizationFilter.
+            - id: salesroom-api
+              uri: ${SALESROOM_SERVICE_URI:http://localhost:8089}
+              predicates:
+                - Path=/api/v1/salesroom/**
+              metadata:
+                response-timeout: 30000
+                connect-timeout: 5000
+
 # ---------------------------------------------------------------------------
 # Actuator
 # ---------------------------------------------------------------------------
@@ -201,6 +222,8 @@ springdoc:
         url: /api/v1/cms/api-docs
       - name: AI Chat Service
         url: /api/v1/aichat/api-docs
+      - name: Salesroom Service
+        url: /api/v1/salesroom/api-docs
       - name: Gateway
         url: /api-docs
   # Allow swagger-ui to reach downstream api-docs through the gateway
@@ -260,6 +283,9 @@ iqkv:
       # AI Chat — API docs and public ping
       - /api/v1/aichat/api-docs
       - /api/v1/aichat/ping
+      # Salesroom — API docs and public ping
+      - /api/v1/salesroom/api-docs
+      - /api/v1/salesroom/ping
 git:
   build_time: "@git.build.time@"
   commit: "@git.commit.id.abbrev@"
