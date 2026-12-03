@@ -33,18 +33,26 @@ import java.util.Map;
  * preserved (Spring Boot binds YAML maps as {@code LinkedHashMap}).
  *
  * <p>{@code maxUsers} and {@code maxProjects} use {@code 0} to mean "unlimited".
+ *
+ * <p>The {@code meters} map carries per-plan metered allowances keyed by metric key,
+ * mirroring the billing service shape. Absent values are treated as an empty map.
  */
 public record PlanEntitlement(
     int maxUsers,
     int maxProjects,
     Map<String, PlanFeature> features,
-    String pricingModel
+    String pricingModel,
+    Map<String, MeterAllowance> meters
 ) {
 
   /**
    * Safe fallback used when the plan code is unknown or the cache is empty.
    */
-  public static final PlanEntitlement NONE = new PlanEntitlement(1, 1, Collections.emptyMap(), null);
+  public static final PlanEntitlement NONE = new PlanEntitlement(1, 1, Collections.emptyMap(), null, Collections.emptyMap());
+
+  public PlanEntitlement {
+    meters = meters != null ? Collections.unmodifiableMap(meters) : Collections.emptyMap();
+  }
 
   /**
    * Returns {@code true} if the feature map contains an entry for the given code
