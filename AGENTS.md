@@ -81,7 +81,7 @@ foundation-gateway-service/
 ├── compose.base.yaml                 # Base services (postgres, rabbitmq, prometheus, grafana)
 ├── compose.container.yaml            # App container compose
 ├── Dockerfile                        # Multi-stage build (temurin:25 jdk → jre)
-├── pom.xml                           # Maven build (parent: boot-parent-pom 0.24.68)
+├── pom.xml                           # Maven build (parent: boot-parent-pom 0.24.69)
 ├── .env.example                      # Environment variable template
 └── AGENTS.md                         # This file
 ```
@@ -303,7 +303,7 @@ This is the confirmed technology stack. Do not assume alternatives — read the 
 
 - Java 25 with modern features (records, pattern matching, text blocks, `var`, `final` parameters)
 - **Spring Cloud Gateway (WebFlux)** — `spring-cloud-starter-gateway-server-webflux`; the whole request path is reactive and non-blocking. Do not add blocking calls to filters.
-- Spring Boot 4.x (parent: `com.iqkv:boot-parent-pom:0.24.68`)
+- Spring Boot 4.x (parent: `com.iqkv:boot-parent-pom:0.24.69`)
 - Maven for build management; `.mvn/` wrapper present (`./mvnw`)
 - `@SpringBootApplication`, `@EnableScheduling`, `@EnableConfigurationProperties` on the main class
 
