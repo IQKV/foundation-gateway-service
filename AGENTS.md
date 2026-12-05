@@ -49,16 +49,19 @@ project-root/
 │   │       ├── application-local.yml # Local development profile
 │   │       └── db/changelog/         # Database migrations (if using Liquibase)
 │   └── test/
-│       └── java/                     # Unit, integration, and architecture tests
-│           └── com/example/project/
-│               ├── [bounded-context]/
-│               │   ├── domain/       # Domain model tests
-│               │   ├── application/  # Application service tests
-│               │   └── adapter/      # Adapter tests
-│               └── architecture/     # ArchUnit tests
-├── .gitignore
-├── pom.xml                           # Maven build configuration
-├── README.md
+│       └── java/com/iqkv/foundation/gatewayservice/
+│           ├── GatewayServiceApplicationTests.java  # Context load smoke test
+│           ├── IntegrationTest.java                 # @SpringBootTest + test profile
+│           ├── TechnicalStructureTest.java          # ArchUnit onion architecture validation
+│           ├── infrastructure/config/               # Config, rollout mode, filter tests
+│           ├── infrastructure/security/             # Filter behaviour tests
+│           └── shared/exception/                    # Exception mapping tests
+├── compose.yaml                      # Full local dev stack
+├── compose.base.yaml                 # Base services (postgres, rabbitmq, prometheus, grafana)
+├── compose.container.yaml            # App container compose
+├── Dockerfile                        # Multi-stage build (temurin:25 jdk → jre)
+├── pom.xml                           # Maven build (parent: boot-parent-pom 0.24.69)
+├── .env.example                      # Environment variable template
 └── AGENTS.md                         # This file
 ```
 
@@ -256,15 +259,11 @@ Before making recommendations, agents should understand the project's technology
 
 **Runtime & Framework**
 
-- Java 25 with modern features (records, pattern matching, text blocks, var)
-- Spring Boot 4.x
-- Maven for build management
-
-**Data & Caching**
-
-- Database: PostgreSQL/MySQL/H2 (check project configuration)
-- Spring Data JPA with Hibernate
-- Redis for caching (if configured)
+- Java 25 with modern features (records, pattern matching, text blocks, `var`, `final` parameters)
+- **Spring Cloud Gateway (WebFlux)** — `spring-cloud-starter-gateway-server-webflux`; the whole request path is reactive and non-blocking. Do not add blocking calls to filters.
+- Spring Boot 4.x (parent: `com.iqkv:boot-parent-pom:0.24.69`)
+- Maven for build management; `.mvn/` wrapper present (`./mvnw`)
+- `@SpringBootApplication`, `@EnableScheduling`, `@EnableConfigurationProperties` on the main class
 
 **Security**
 
