@@ -115,6 +115,31 @@ There is **no persistence layer**. The gateway holds no database, no JPA/MyBatis
 
 Spring Security OAuth2 Resource Server validates the JWT signature (RS256 via JWKS) before `JwtContextPropagationFilter` runs. Ordering, not just correctness of each filter, is security-critical — a filter placed before `HeaderSanitizationFilter` can observe spoofable headers, and one placed after can miss context enrichment.
 
+### Routes
+
+Routes are defined under `spring.cloud.gateway.server.webflux.routes` in `application.yml`. Each downstream service gets a `*-api` catch-all plus an `*-api-docs` route whose `RewritePath` maps the public `/api/v1/{service}/api-docs` onto the service's `/api-docs` (so Swagger UI can aggregate specs). Auth is **not** set on the route — it is governed by `iqkv.gateway.public-paths` in `SecurityConfig` (see Security Guidelines).
+
+| Route id             | Downstream (env, default port)         | Path predicate                   | Auth                        |
+| -------------------- | --------------------------------------- | -------------------------------- | --------------------------- |
+| `iam-api-docs`       | IAM (`IAM_SERVICE_URI`, 8080)           | `/api/v1/iam/api-docs`           | public                      |
+| `iam-jwks`           | IAM (`IAM_SERVICE_URI`, 8080)           | `/.well-known/**`                | public                      |
+| `iam-api`            | IAM (`IAM_SERVICE_URI`, 8080)           | `/api/v1/iam/**`                 | public (UI dev)             |
+| `billing-api-docs`   | Billing (`BILLING_SERVICE_URI`, 8081)   | `/api/v1/billing/api-docs`       | public                      |
+| `billing-webhooks`   | Billing (`BILLING_SERVICE_URI`, 8081)   | `/api/v1/billing/webhooks/**`    | public (Stripe signature)   |
+| `billing-api`        | Billing (`BILLING_SERVICE_URI`, 8081)   | `/api/v1/billing/**`             | JWT (`TENANT_OWNER`)        |
+| `audit-api-docs`     | Audit (`AUDIT_SERVICE_URI`, 8086)       | `/api/v1/audit/api-docs`         | public                      |
+| `audit-api`          | Audit (`AUDIT_SERVICE_URI`, 8086)       | `/api/v1/audit/**`               | JWT (`PLATFORM_ADMIN`)      |
+| `cms-api-docs`       | CMS (`CMS_SERVICE_URI`, 8085)           | `/api/v1/cms/api-docs`           | public                      |
+| `cms-api`            | CMS (`CMS_SERVICE_URI`, 8085)           | `/api/v1/cms/**`                 | mixed (`/pages/**` public)  |
+| `catalog-api-docs`   | Catalog (`CATALOG_SERVICE_URI`, 8088)   | `/api/v1/catalog/api-docs`       | JWT                         |
+| `catalog-api`        | Catalog (`CATALOG_SERVICE_URI`, 8088)   | `/api/v1/catalog/**`             | JWT                         |
+| `aichat-api-docs`    | AI Chat (`AI_CHAT_SERVICE_URI`, 8087)   | `/api/v1/aichat/api-docs`        | public                      |
+| `aichat-api`         | AI Chat (`AI_CHAT_SERVICE_URI`, 8087)   | `/api/v1/aichat/**`              | mixed (`/ping` public)      |
+| `salesroom-api-docs` | Salesroom (`SALESROOM_SERVICE_URI`, 8089) | `/api/v1/salesroom/api-docs`     | public                      |
+| `salesroom-api`      | Salesroom (`SALESROOM_SERVICE_URI`, 8089) | `/api/v1/salesroom/**`           | mixed (`/ping` public)      |
+
+Each `uri` is env-overridable via its `*_SERVICE_URI` variable. LLM-backed routes carry per-route `metadata` timeouts: `catalog-api` 120 s, `aichat-api` 180 s, `salesroom-api` 30 s (with a 5 s `connect-timeout`). The single `default-filters` entry dedupes CORS response headers. A global CORS policy is applied to `[/**]`.
+
 ## Execution Discipline
 
 - Root cause first. Fix the real entry point, not a bypass around it.
@@ -1171,7 +1196,9 @@ BILLING_SERVICE_URI=http://localhost:8081
 BILLING_PLAN_REFRESH_INTERVAL=PT10M
 AUDIT_SERVICE_URI=http://localhost:8086
 CMS_SERVICE_URI=http://localhost:8085
+CATALOG_SERVICE_URI=http://localhost:8088
 AI_CHAT_SERVICE_URI=http://localhost:8087
+SALESROOM_SERVICE_URI=http://localhost:8089
 
 # Gateway behaviour
 CORS_ALLOWED_ORIGINS=*
