@@ -119,20 +119,20 @@ Spring Security OAuth2 Resource Server validates the JWT signature (RS256 via JW
 
 Routes are defined under `spring.cloud.gateway.server.webflux.routes` in `application.yml`. Each downstream service gets a `*-api` catch-all plus an `*-api-docs` route whose `RewritePath` maps the public `/api/v1/{service}/api-docs` onto the service's `/api-docs` (so Swagger UI can aggregate specs). Auth is **not** set on the route — it is governed by `iqkv.gateway.public-paths` in `SecurityConfig` (see Security Guidelines).
 
-| Route id             | Downstream (env, default port)         | Path predicate                   | Auth                        |
-| -------------------- | --------------------------------------- | -------------------------------- | --------------------------- |
-| `iam-api-docs`       | IAM (`IAM_SERVICE_URI`, 8080)           | `/api/v1/iam/api-docs`           | public                      |
-| `iam-jwks`           | IAM (`IAM_SERVICE_URI`, 8080)           | `/.well-known/**`                | public                      |
-| `iam-api`            | IAM (`IAM_SERVICE_URI`, 8080)           | `/api/v1/iam/**`                 | public (UI dev)             |
-| `billing-api-docs`   | Billing (`BILLING_SERVICE_URI`, 8081)   | `/api/v1/billing/api-docs`       | public                      |
-| `billing-webhooks`   | Billing (`BILLING_SERVICE_URI`, 8081)   | `/api/v1/billing/webhooks/**`    | public (Stripe signature)   |
-| `billing-api`        | Billing (`BILLING_SERVICE_URI`, 8081)   | `/api/v1/billing/**`             | JWT (`TENANT_OWNER`)        |
-| `audit-api-docs`     | Audit (`AUDIT_SERVICE_URI`, 8086)       | `/api/v1/audit/api-docs`         | public                      |
-| `audit-api`          | Audit (`AUDIT_SERVICE_URI`, 8086)       | `/api/v1/audit/**`               | JWT (`PLATFORM_ADMIN`)      |
-| `cms-api-docs`       | CMS (`CMS_SERVICE_URI`, 8085)           | `/api/v1/cms/api-docs`           | public                      |
-| `cms-api`            | CMS (`CMS_SERVICE_URI`, 8085)           | `/api/v1/cms/**`                 | mixed (`/pages/**` public)  |
-| `aichat-api-docs`    | AI Chat (`AI_CHAT_SERVICE_URI`, 8087)   | `/api/v1/aichat/api-docs`        | public                      |
-| `aichat-api`         | AI Chat (`AI_CHAT_SERVICE_URI`, 8087)   | `/api/v1/aichat/**`              | mixed (`/ping` public)      |
+| Route id           | Downstream (env, default port)        | Path predicate                | Auth                       |
+| ------------------ | ------------------------------------- | ----------------------------- | -------------------------- |
+| `iam-api-docs`     | IAM (`IAM_SERVICE_URI`, 8080)         | `/api/v1/iam/api-docs`        | public                     |
+| `iam-jwks`         | IAM (`IAM_SERVICE_URI`, 8080)         | `/.well-known/**`             | public                     |
+| `iam-api`          | IAM (`IAM_SERVICE_URI`, 8080)         | `/api/v1/iam/**`              | public (UI dev)            |
+| `billing-api-docs` | Billing (`BILLING_SERVICE_URI`, 8081) | `/api/v1/billing/api-docs`    | public                     |
+| `billing-webhooks` | Billing (`BILLING_SERVICE_URI`, 8081) | `/api/v1/billing/webhooks/**` | public (Stripe signature)  |
+| `billing-api`      | Billing (`BILLING_SERVICE_URI`, 8081) | `/api/v1/billing/**`          | JWT (`TENANT_OWNER`)       |
+| `audit-api-docs`   | Audit (`AUDIT_SERVICE_URI`, 8086)     | `/api/v1/audit/api-docs`      | public                     |
+| `audit-api`        | Audit (`AUDIT_SERVICE_URI`, 8086)     | `/api/v1/audit/**`            | JWT (`PLATFORM_ADMIN`)     |
+| `cms-api-docs`     | CMS (`CMS_SERVICE_URI`, 8085)         | `/api/v1/cms/api-docs`        | public                     |
+| `cms-api`          | CMS (`CMS_SERVICE_URI`, 8085)         | `/api/v1/cms/**`              | mixed (`/pages/**` public) |
+| `aichat-api-docs`  | AI Chat (`AI_CHAT_SERVICE_URI`, 8087) | `/api/v1/aichat/api-docs`     | public                     |
+| `aichat-api`       | AI Chat (`AI_CHAT_SERVICE_URI`, 8087) | `/api/v1/aichat/**`           | mixed (`/ping` public)     |
 
 Each `uri` is env-overridable via its `*_SERVICE_URI` variable. The `aichat-api` route carries a per-route `metadata` `response-timeout` of 180 s (with a 5 s `connect-timeout`) because LLM inference can be slow. The single `default-filters` entry dedupes CORS response headers, and a global CORS policy is applied to `[/**]`.
 
