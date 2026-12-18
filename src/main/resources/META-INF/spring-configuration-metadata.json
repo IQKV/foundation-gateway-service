@@ -39,11 +39,6 @@
             "defaultValue": "MULTI_TENANT"
         },
         {
-            "name": "iqkv.tenancy.default-tenant-key",
-            "type": "java.lang.String",
-            "description": "Default tenant key for SINGLE_TENANT mode. Must match the IAM service configuration. Format: 8-character NanoID using alphabet [a-z0-9]. Optional — when blank the gateway does not auto-inject a tenant key."
-        },
-        {
             "name": "iqkv.iam.service-url",
             "type": "java.lang.String",
             "description": "Base URL of the IAM service used by PlatformModeGuardFilter to verify the canonical rollout mode. Must point to the IAM management port (8081), not the main API port (80/8080)."

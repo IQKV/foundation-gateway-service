@@ -26,8 +26,6 @@ import org.springframework.validation.annotation.Validated;
  * <p>Bound from:
  * <pre>
  * iqkv:
- *   tenancy:
- *     default-tenant-key: platform
  *   iam:
  *     service-url: ${IAM_SERVICE_URL:http://foundation-iam-service:8080}
  * </pre>
@@ -74,20 +72,6 @@ public class GatewayConfigurationProperties {
   @ConfigurationProperties(prefix = "iqkv.tenancy")
   public static class Tenancy {
 
-    /**
-     * The default tenant key used in single-tenant mode.
-     * Must match the value configured in the IAM service ({@code iqkv.tenancy.default-tenant-key}).
-     * Optional — if absent, the gateway will not auto-inject a tenant key.
-     */
-    private String defaultTenantKey;
-
-    public String getDefaultTenantKey() {
-      return defaultTenantKey;
-    }
-
-    public void setDefaultTenantKey(final String defaultTenantKey) {
-      this.defaultTenantKey = defaultTenantKey;
-    }
   }
 
   /**

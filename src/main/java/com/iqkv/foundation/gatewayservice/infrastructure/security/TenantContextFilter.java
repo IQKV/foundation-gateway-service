@@ -18,7 +18,6 @@ package com.iqkv.foundation.gatewayservice.infrastructure.security;
 
 import java.util.Optional;
 
-import com.iqkv.foundation.gatewayservice.infrastructure.config.GatewayConfigurationProperties;
 import com.iqkv.foundation.gatewayservice.infrastructure.config.PlatformConfigurationProperties;
 import com.iqkv.foundation.gatewayservice.infrastructure.config.RolloutMode;
 import org.slf4j.Logger;
@@ -51,13 +50,11 @@ import reactor.core.publisher.Mono;
  * JWT claim). If it is, the request is forwarded unchanged. If it is absent — which
  * covers both unauthenticated requests (e.g. {@code POST /api/v1/iam/auth/signin})
  * and authenticated requests whose JWT does not yet carry a {@code tenant_id} claim —
- * the configured {@code iqkv.tenancy.default-tenant-key} is injected as
- * {@code X-Tenant-ID}.
+ * the canonical default tenant key {@code "platform"} is injected as {@code X-Tenant-ID}.
  *
  * <p>If no default tenant key is configured in single-tenant mode a warning is logged
  * and the request is forwarded without the header.
- */
-@Component
+ */@Component
 public class TenantContextFilter implements GlobalFilter, Ordered, TenantContextResolutionPolicy {
 
   private static final Logger log = LoggerFactory.getLogger(TenantContextFilter.class);
@@ -87,13 +84,10 @@ public class TenantContextFilter implements GlobalFilter, Ordered, TenantContext
   private static final int ORDER = -50;
 
   private final PlatformConfigurationProperties platformConfig;
-  private final GatewayConfigurationProperties.Tenancy tenancyProperties;
 
   public TenantContextFilter(
-      final PlatformConfigurationProperties platformConfig,
-      final GatewayConfigurationProperties.Tenancy tenancyProperties) {
+      final PlatformConfigurationProperties platformConfig) {
     this.platformConfig = platformConfig;
-    this.tenancyProperties = tenancyProperties;
   }
 
   @Override
@@ -155,8 +149,8 @@ public class TenantContextFilter implements GlobalFilter, Ordered, TenantContext
    *       {@link JwtContextPropagationFilter}), return it as-is for both modes.</li>
    *   <li>In {@code MULTI_TENANT} mode with no existing header, return empty — the
    *       downstream service will reject the request.</li>
-   *   <li>In {@code SINGLE_TENANT} mode with no existing header, return the configured
-   *       default tenant key (or empty with a warning if it is not configured).</li>
+   *   <li>In {@code SINGLE_TENANT} mode with no existing header, return the canonical
+   *       default tenant key {@code "platform"}.</li>
    * </ol>
    */
   @Override
@@ -174,25 +168,14 @@ public class TenantContextFilter implements GlobalFilter, Ordered, TenantContext
     }
 
     // Single-tenant: auto-inject the default tenant key.
-    return resolveDefaultTenantKey(exchange);
+    return resolveDefaultTenantKey();
   }
 
   // ---------------------------------------------------------------------------
   // Internal helpers
   // ---------------------------------------------------------------------------
 
-  private Optional<String> resolveDefaultTenantKey(final ServerWebExchange exchange) {
-    final String defaultKey = tenancyProperties.getDefaultTenantKey();
-
-    if (defaultKey == null || defaultKey.isBlank()) {
-      log.warn(
-          "event=tenant_context_missing_default service=gateway-service "
-          + "path={} message=\"Single-tenant mode active but iqkv.tenancy.default-tenant-key "
-          + "is not configured; forwarding request without X-Tenant-ID\"",
-          exchange.getRequest().getPath());
-      return Optional.empty();
-    }
-
-    return Optional.of(defaultKey);
+  private Optional<String> resolveDefaultTenantKey() {
+    return Optional.of("platform");
   }
 }

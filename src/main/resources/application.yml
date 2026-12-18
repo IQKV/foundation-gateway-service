@@ -198,10 +198,6 @@ iqkv:
     # Must match the rollout-mode configured in foundation-iam-service and foundation-gateway-service
     rollout-mode: ${ROLLOUT_MODE:MULTI_TENANT}
   tenancy:
-    # Default tenant key for SINGLE_TENANT mode — must match IAM service configuration
-    # Format: 8-character NanoID using alphabet [a-z0-9]
-    # Example: abc12345
-    default-tenant-key: ${DEFAULT_TENANT_KEY:}
   iam:
     # IAM service base URL used by PlatformModeGuardFilter to verify canonical rollout mode
     # The gateway queries IAM's /actuator/info endpoint — must point to the management port (8081),
