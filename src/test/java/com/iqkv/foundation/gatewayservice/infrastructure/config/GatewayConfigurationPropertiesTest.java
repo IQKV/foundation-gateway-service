@@ -41,14 +41,12 @@ class GatewayConfigurationPropertiesTest {
     // Arrange
     final var properties = new GatewayConfigurationProperties();
     final var tenancy = new GatewayConfigurationProperties.Tenancy();
-    tenancy.setDefaultTenantKey("default-tenant");
 
     // Act
     properties.setTenancy(tenancy);
 
     // Assert
     assertThat(properties.getTenancy()).isEqualTo(tenancy);
-    assertThat(properties.getTenancy().getDefaultTenantKey()).isEqualTo("default-tenant");
   }
 
   @Test
@@ -65,33 +63,6 @@ class GatewayConfigurationPropertiesTest {
     // Assert
     assertThat(properties.getIam()).isEqualTo(iam);
     assertThat(properties.getIam().getServiceUrl()).isEqualTo("http://iam-service:8080");
-  }
-
-  @DisplayName("Tenancy Properties Tests")
-  static class TenancyTest {
-
-    @Test
-    @DisplayName("Should set and get default tenant key")
-    void shouldSetAndGetDefaultTenantKey() {
-      // Arrange
-      final var tenancy = new GatewayConfigurationProperties.Tenancy();
-
-      // Act
-      tenancy.setDefaultTenantKey("my-tenant");
-
-      // Assert
-      assertThat(tenancy.getDefaultTenantKey()).isEqualTo("my-tenant");
-    }
-
-    @Test
-    @DisplayName("Should have null default tenant key initially")
-    void shouldHaveNullDefaultTenantKeyInitially() {
-      // Act
-      final var tenancy = new GatewayConfigurationProperties.Tenancy();
-
-      // Assert
-      assertThat(tenancy.getDefaultTenantKey()).isNull();
-    }
   }
 
   @DisplayName("IAM Properties Tests")

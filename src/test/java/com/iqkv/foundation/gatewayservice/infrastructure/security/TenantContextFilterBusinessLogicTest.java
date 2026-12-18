@@ -20,7 +20,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.iqkv.foundation.gatewayservice.infrastructure.config.GatewayConfigurationProperties;
 import com.iqkv.foundation.gatewayservice.infrastructure.config.PlatformConfigurationProperties;
 import com.iqkv.foundation.gatewayservice.infrastructure.config.RolloutMode;
 import org.junit.jupiter.api.DisplayName;
@@ -36,10 +35,7 @@ class TenantContextFilterBusinessLogicTest {
   @DisplayName("Should resolve existing tenant ID in multi-tenant mode")
   void shouldResolveExistingTenantIdInMultiTenantMode() {
     // Arrange
-    final var platformConfig = new PlatformConfigurationProperties(RolloutMode.MULTI_TENANT);
-    final var tenancyProperties = mock(GatewayConfigurationProperties.Tenancy.class);
-    final var filter = new TenantContextFilter(platformConfig, tenancyProperties);
-
+    final var filter = new TenantContextFilter(new PlatformConfigurationProperties(RolloutMode.MULTI_TENANT));
     final var exchange = createExchangeWithTenantId("tenant-123");
 
     // Act
@@ -54,10 +50,7 @@ class TenantContextFilterBusinessLogicTest {
   @DisplayName("Should return empty in multi-tenant mode when no tenant ID present")
   void shouldReturnEmptyInMultiTenantModeWhenNoTenantId() {
     // Arrange
-    final var platformConfig = new PlatformConfigurationProperties(RolloutMode.MULTI_TENANT);
-    final var tenancyProperties = mock(GatewayConfigurationProperties.Tenancy.class);
-    final var filter = new TenantContextFilter(platformConfig, tenancyProperties);
-
+    final var filter = new TenantContextFilter(new PlatformConfigurationProperties(RolloutMode.MULTI_TENANT));
     final var exchange = createExchangeWithoutTenantId();
 
     // Act
@@ -68,14 +61,10 @@ class TenantContextFilterBusinessLogicTest {
   }
 
   @Test
-  @DisplayName("Should resolve default tenant key in single-tenant mode when no tenant ID present")
+  @DisplayName("Should resolve canonical tenant key in single-tenant mode when no tenant ID present")
   void shouldResolveDefaultTenantKeyInSingleTenantMode() {
     // Arrange
-    final var platformConfig = new PlatformConfigurationProperties(RolloutMode.SINGLE_TENANT);
-    final var tenancyProperties = mock(GatewayConfigurationProperties.Tenancy.class);
-    when(tenancyProperties.getDefaultTenantKey()).thenReturn("default-tenant");
-    final var filter = new TenantContextFilter(platformConfig, tenancyProperties);
-
+    final var filter = new TenantContextFilter(new PlatformConfigurationProperties(RolloutMode.SINGLE_TENANT));
     final var exchange = createExchangeWithoutTenantId();
 
     // Act
@@ -83,18 +72,14 @@ class TenantContextFilterBusinessLogicTest {
 
     // Assert
     assertThat(resolved).isPresent();
-    assertThat(resolved.get()).isEqualTo("default-tenant");
+    assertThat(resolved.get()).isEqualTo("platform");
   }
 
   @Test
   @DisplayName("Should preserve existing tenant ID in single-tenant mode")
   void shouldPreserveExistingTenantIdInSingleTenantMode() {
     // Arrange
-    final var platformConfig = new PlatformConfigurationProperties(RolloutMode.SINGLE_TENANT);
-    final var tenancyProperties = mock(GatewayConfigurationProperties.Tenancy.class);
-    when(tenancyProperties.getDefaultTenantKey()).thenReturn("default-tenant");
-    final var filter = new TenantContextFilter(platformConfig, tenancyProperties);
-
+    final var filter = new TenantContextFilter(new PlatformConfigurationProperties(RolloutMode.SINGLE_TENANT));
     final var exchange = createExchangeWithTenantId("user-tenant-456");
 
     // Act
@@ -106,54 +91,13 @@ class TenantContextFilterBusinessLogicTest {
   }
 
   @Test
-  @DisplayName("Should return empty when default tenant key is not configured in single-tenant mode")
-  void shouldReturnEmptyWhenDefaultTenantKeyNotConfigured() {
-    // Arrange
-    final var platformConfig = new PlatformConfigurationProperties(RolloutMode.SINGLE_TENANT);
-    final var tenancyProperties = mock(GatewayConfigurationProperties.Tenancy.class);
-    when(tenancyProperties.getDefaultTenantKey()).thenReturn(null);
-    final var filter = new TenantContextFilter(platformConfig, tenancyProperties);
-
-    final var exchange = createExchangeWithoutTenantId();
-
-    // Act
-    final var resolved = filter.resolveTenantContext(exchange);
-
-    // Assert
-    assertThat(resolved).isEmpty();
-  }
-
-  @Test
-  @DisplayName("Should return empty when default tenant key is blank in single-tenant mode")
-  void shouldReturnEmptyWhenDefaultTenantKeyIsBlank() {
-    // Arrange
-    final var platformConfig = new PlatformConfigurationProperties(RolloutMode.SINGLE_TENANT);
-    final var tenancyProperties = mock(GatewayConfigurationProperties.Tenancy.class);
-    when(tenancyProperties.getDefaultTenantKey()).thenReturn("   ");
-    final var filter = new TenantContextFilter(platformConfig, tenancyProperties);
-
-    final var exchange = createExchangeWithoutTenantId();
-
-    // Act
-    final var resolved = filter.resolveTenantContext(exchange);
-
-    // Assert
-    assertThat(resolved).isEmpty();
-  }
-
-  @Test
   @DisplayName("Should have correct filter order")
   void shouldHaveCorrectFilterOrder() {
     // Arrange
-    final var platformConfig = new PlatformConfigurationProperties(RolloutMode.MULTI_TENANT);
-    final var tenancyProperties = mock(GatewayConfigurationProperties.Tenancy.class);
-    final var filter = new TenantContextFilter(platformConfig, tenancyProperties);
+    final var filter = new TenantContextFilter(new PlatformConfigurationProperties(RolloutMode.MULTI_TENANT));
 
-    // Act
-    final var order = filter.getOrder();
-
-    // Assert
-    assertThat(order).isEqualTo(-50);
+    // Act & Assert
+    assertThat(filter.getOrder()).isEqualTo(-50);
   }
 
   private ServerWebExchange createExchangeWithTenantId(final String tenantId) {
