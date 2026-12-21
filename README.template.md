@@ -1,6 +1,6 @@
-> ## What is this service all about?
+> ## What is this template all about?
 >
-> Reactive API gateway and the single entry point for the iQ Key Value microservices platform. It terminates client traffic, validates JWT, sanitizes headers, propagates user/tenant/plan context, and enforces platform-mode consistency before routing to downstream services.
+> A production-ready starter kit that comes with the routine checks already in place — CI build, commit-message and pull-request title validation, and automated dependency updates. It lets you start from working functionality rather than wiring the basics from scratch.
 
 ---
 
