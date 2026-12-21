@@ -268,8 +268,8 @@ helm uninstall foundation-gateway-service -n iqkv-prd-env
 
 The gateway is exposed via Nginx Ingress Controller:
 
-| Environment | Host                    | TLS Issuer             | TLS Enabled |
-| ----------- | ----------------------- | ---------------------- | ----------- |
+| Environment | Host                        | TLS Issuer             | TLS Enabled |
+| ----------- | --------------------------- | ---------------------- | ----------- |
 | SIT         | `api.demo.iqkv.com`         | letsencrypt-staging    | No          |
 | UAT         | `staging-api.demo.iqkv.com` | letsencrypt-production | No          |
 | Production  | `api.demo.iqkv.com`         | letsencrypt-production | No          |
