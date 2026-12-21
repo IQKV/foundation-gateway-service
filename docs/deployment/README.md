@@ -155,7 +155,7 @@ CORS allowed origins are environment-specific:
 
 - **SIT**: `https://test-app.demo.iqkv.com`, `http://localhost:3000`, `http://localhost:5173`
 - **UAT**: `https://staging-app.demo.iqkv.com`, `https://app.demo.iqkv.com`, `https://auth.iqkv.site`
-- **Production**: `https://app.demo.iqkv.com`, `https://iqkv.site`, `https://www.iqkv.site`
+- **Production**: `https://app.demo.iqkv.com`, `https://demo.iqkv.com`, `https://demo.iqkv.com`
 
 #### Platform Rollout Mode
 
@@ -270,8 +270,8 @@ The gateway is exposed via Nginx Ingress Controller:
 
 | Environment | Host                    | TLS Issuer             | TLS Enabled |
 | ----------- | ----------------------- | ---------------------- | ----------- |
-| SIT         | `api.iqkv.site`         | letsencrypt-staging    | No          |
-| UAT         | `staging-api.iqkv.site` | letsencrypt-production | No          |
-| Production  | `api.iqkv.site`         | letsencrypt-production | No          |
+| SIT         | `api.demo.iqkv.com`         | letsencrypt-staging    | No          |
+| UAT         | `staging-api.demo.iqkv.com` | letsencrypt-production | No          |
+| Production  | `api.demo.iqkv.com`         | letsencrypt-production | No          |
 
 > **Note**: `tls.enabled: false` in all environments — TLS termination is handled by the ingress controller with cert-manager annotations, not by explicit TLS configuration in the Ingress resource.
