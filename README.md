@@ -1,15 +1,10 @@
-> ## 🤔 What is this service all about?
+> ## What is this service all about?
 >
-> - Reactive API gateway — the single entry point for the iQ Key Value microservices platform.
-> - Terminates client traffic, validates JWT, sanitizes headers, propagates user/tenant/plan context, and enforces platform-mode consistency before routing to downstream services.
-> - Make the project easy to maintain with **8 issue templates**.
-> - Quick-start documentation
-> - Manage issues with **20 issue labels**.
-> - Make _community healthier_ with all the guides like code of conduct, contributing, support, security...
+> Reactive API gateway and the single entry point for the iQ Key Value microservices platform. It terminates client traffic, validates JWT, sanitizes headers, propagates user/tenant/plan context, and enforces platform-mode consistency before routing to downstream services.
 
 ---
 
-# 🌐 iQ Key Value Gateway Service
+# iQ Key Value Gateway Service
 
 Reactive API gateway providing JWT authentication, header sanitization, user/tenant context propagation, plan-feature enforcement, and observability across the iQ Key Value microservices platform.
 
@@ -289,10 +284,10 @@ src/main/java/com/iqkv/foundation/gatewayservice/
         RateLimitExceededException, InvalidPlatformModeException, PlanFeatureNotAvailableException
 ```
 
-## License
-
-This project is licensed under the Apache License. See the [LICENSE](LICENSE) file for details.
-
 ## Contributing
 
 Please read our [Contributing Guidelines](.github/CONTRIBUTING.md) and [Code of Conduct](.github/CODE_OF_CONDUCT.md).
+
+## License
+
+This project is licensed under the Apache License. See the [LICENSE](LICENSE) file for details.
