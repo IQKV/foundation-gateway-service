@@ -47,16 +47,16 @@ services (IAM, Billing, Audit, CMS, AI Chat) into a single interface.
 Filters implement `GlobalFilter` + `Ordered`. Lower order values run first on the request
 path and last on the response path.
 
-| Order     | Filter                         | Responsibility                                                                  |
-| --------- | ------------------------------ | ------------------------------------------------------------------------------- |
-| `HIGHEST` | `PlatformModeGuardFilter`      | Block all traffic with `503` when the rollout mode mismatches IAM               |
-| `MIN+1`   | `ResponseTransformationFilter` | Security response headers; echo `X-Correlation-ID` (via `beforeCommit` hook)    |
-| `-201`    | `MonitoringFilter`             | Record request duration and count metrics                                       |
-| `-200`    | `CorrelationIdFilter`          | Generate or propagate `X-Correlation-ID`; store it in exchange attributes       |
+| Order     | Filter                         | Responsibility                                                                 |
+| --------- | ------------------------------ | ------------------------------------------------------------------------------ |
+| `HIGHEST` | `PlatformModeGuardFilter`      | Block all traffic with `503` when the rollout mode mismatches IAM              |
+| `MIN+1`   | `ResponseTransformationFilter` | Security response headers; echo `X-Correlation-ID` (via `beforeCommit` hook)   |
+| `-201`    | `MonitoringFilter`             | Record request duration and count metrics                                      |
+| `-200`    | `CorrelationIdFilter`          | Generate or propagate `X-Correlation-ID`; store it in exchange attributes      |
 | `-190`    | `HeaderSanitizationFilter`     | Strip spoofable context headers (`X-User-*`, `X-Tenant-ID`, `X-Audit-*`, etc.) |
-| `-180`    | `AuditContextFilter`           | Extract client IP and User-Agent for audit context propagation                  |
-| `-100`    | `JwtContextPropagationFilter`  | Extract JWT claims; set downstream headers                                      |
-| `-50`     | `TenantContextFilter`          | In `SINGLE_TENANT` mode, inject `X-Tenant-ID` when absent                       |
+| `-180`    | `AuditContextFilter`           | Extract client IP and User-Agent for audit context propagation                 |
+| `-100`    | `JwtContextPropagationFilter`  | Extract JWT claims; set downstream headers                                     |
+| `-50`     | `TenantContextFilter`          | In `SINGLE_TENANT` mode, inject `X-Tenant-ID` when absent                      |
 
 Spring Security OAuth2 Resource Server validates the JWT signature (RS256 via JWKS) before
 `JwtContextPropagationFilter` runs. `GlobalExceptionHandler` (`WebExceptionHandler`,
@@ -209,23 +209,23 @@ docker compose up -d  # Prometheus, Grafana, MailHog
 
 ## Environment Variables
 
-| Variable | Default | Description |
-| -------- | ------- | ----------- |
-| `SPRING_PROFILES_ACTIVE` | `local` | Active Spring profile (`local` or `prd`) |
-| `SERVER_PORT` | `8080` | Gateway API port |
-| `MANAGEMENT_PORT` | `8081` | Actuator / management port |
-| `ROLLOUT_MODE` | `MULTI_TENANT` | `MULTI_TENANT` or `SINGLE_TENANT` |
-| `IAM_SERVICE_URI` | `http://localhost:8080` | IAM route URI |
-| `IAM_JWKS_URI` | `http://localhost:8080/.well-known/jwks.json` | JWK Set URI for JWT validation |
-| `IQKV_IAM_SERVICE_URL` | `http://localhost:8081` | IAM base URL for platform-mode guard |
-| `BILLING_SERVICE_URI` | `http://localhost:8081` | Billing route URI and plan resolver base URL |
-| `BILLING_PLAN_REFRESH_INTERVAL` | `PT10M` | Plan cache refresh interval (ISO-8601) |
-| `AUDIT_SERVICE_URI` | `http://localhost:8086` | Audit service route URI |
-| `CMS_SERVICE_URI` | `http://localhost:8085` | CMS service route URI |
-| `AI_CHAT_SERVICE_URI` | `http://localhost:8087` | AI Chat service route URI |
-| `CORS_ALLOWED_ORIGINS` | `*` | Allowed CORS origin patterns |
-| `DEFAULT_TENANT_KEY` | _(empty)_ | Default tenant key injected in `SINGLE_TENANT` mode |
-| `IQKV_AUDIT_SOURCE` | `web-gateway` | Gateway identifier for audit logging |
+| Variable                        | Default                                       | Description                                         |
+| ------------------------------- | --------------------------------------------- | --------------------------------------------------- |
+| `SPRING_PROFILES_ACTIVE`        | `local`                                       | Active Spring profile (`local` or `prd`)            |
+| `SERVER_PORT`                   | `8080`                                        | Gateway API port                                    |
+| `MANAGEMENT_PORT`               | `8081`                                        | Actuator / management port                          |
+| `ROLLOUT_MODE`                  | `MULTI_TENANT`                                | `MULTI_TENANT` or `SINGLE_TENANT`                   |
+| `IAM_SERVICE_URI`               | `http://localhost:8080`                       | IAM route URI                                       |
+| `IAM_JWKS_URI`                  | `http://localhost:8080/.well-known/jwks.json` | JWK Set URI for JWT validation                      |
+| `IQKV_IAM_SERVICE_URL`          | `http://localhost:8081`                       | IAM base URL for platform-mode guard                |
+| `BILLING_SERVICE_URI`           | `http://localhost:8081`                       | Billing route URI and plan resolver base URL        |
+| `BILLING_PLAN_REFRESH_INTERVAL` | `PT10M`                                       | Plan cache refresh interval (ISO-8601)              |
+| `AUDIT_SERVICE_URI`             | `http://localhost:8086`                       | Audit service route URI                             |
+| `CMS_SERVICE_URI`               | `http://localhost:8085`                       | CMS service route URI                               |
+| `AI_CHAT_SERVICE_URI`           | `http://localhost:8087`                       | AI Chat service route URI                           |
+| `CORS_ALLOWED_ORIGINS`          | `*`                                           | Allowed CORS origin patterns                        |
+| `DEFAULT_TENANT_KEY`            | _(empty)_                                     | Default tenant key injected in `SINGLE_TENANT` mode |
+| `IQKV_AUDIT_SOURCE`             | `web-gateway`                                 | Gateway identifier for audit logging                |
 
 > The `local` profile points IAM at `:8082`/`:8083` and Billing at `:8084` so platform
 > services can run alongside the gateway on `:8080`. Copy `.env.example` to `.env.local` /
@@ -254,14 +254,14 @@ docker compose -f compose.container.yaml up -d
 
 ## Monitoring
 
-| Endpoint | Description |
-| -------- | ----------- |
-| `GET /actuator/health` | Liveness + readiness (`REFUSING_TRAFFIC` on mode mismatch) |
-| `GET /actuator/health/liveness` | Kubernetes liveness probe |
-| `GET /actuator/health/readiness` | Kubernetes readiness probe |
-| `GET /actuator/prometheus` | Prometheus scrape endpoint |
-| `GET /swagger-ui.html` | Aggregated API docs (IAM, Billing, Audit, CMS, AI Chat) |
-| `GET /api-docs` | Gateway OpenAPI spec |
+| Endpoint                         | Description                                                |
+| -------------------------------- | ---------------------------------------------------------- |
+| `GET /actuator/health`           | Liveness + readiness (`REFUSING_TRAFFIC` on mode mismatch) |
+| `GET /actuator/health/liveness`  | Kubernetes liveness probe                                  |
+| `GET /actuator/health/readiness` | Kubernetes readiness probe                                 |
+| `GET /actuator/prometheus`       | Prometheus scrape endpoint                                 |
+| `GET /swagger-ui.html`           | Aggregated API docs (IAM, Billing, Audit, CMS, AI Chat)    |
+| `GET /api-docs`                  | Gateway OpenAPI spec                                       |
 
 Custom metrics: `gateway.requests.total`, `gateway.requests.duration`,
 `gateway.security.auth.failures.total`, `gateway.rate_limit.hits.total`,
