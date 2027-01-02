@@ -4,7 +4,7 @@
 
 This document provides comprehensive guidelines for repository management, development workflows, and collaboration standards for this Maven-based Java project. It serves as a reference for both human developers and AI agents working with this codebase.
 
-**Project:** `foundation-gateway-service` — Reactive API Gateway for the iQKV Foundation platform. It is the single entry point for client traffic and owns all cross-cutting concerns (JWT validation, header sanitization, context propagation, platform-mode consistency, plan-feature enforcement, observability) so downstream services receive a clean request context.
+**Project:** `foundation-gateway-service` — Reactive API Gateway for the iQ Key Value platform. It is the single entry point for client traffic and owns all cross-cutting concerns (JWT validation, header sanitization, context propagation, platform-mode consistency, plan-feature enforcement, observability) so downstream services receive a clean request context.
 **Package root:** `com.iqkv.foundation.gatewayservice`
 **Main class:** `GatewayServiceApplication`
 
